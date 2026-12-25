@@ -1,0 +1,16 @@
+# Build artifacts
+build/
+rust/wallpapermist_core/target/
+*.o
+*.so
+*.a
+*.moc
+
+# Local backups, agent notes & editor files
+AGENTS.md
+backups/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

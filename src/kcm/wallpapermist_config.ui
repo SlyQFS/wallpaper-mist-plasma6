@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>WallpaperMistConfigUi</class>
+ <widget class="QWidget" name="WallpaperMistConfigUi">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>500</width>
+    <height>480</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QGroupBox" name="groupWaves">
+     <property name="title">
+      <string>Gradient Palette &amp; Contour Waves</string>
+     </property>
+     <layout class="QFormLayout" name="formWaves">
+      <item row="0" column="0">
+       <widget class="QLabel" name="labelRenderMode">
+        <property name="text">
+         <string>Effect mode:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="kcfg_RenderMode">
+        <item><property name="text"><string>Classic Waves (saved v6)</string></property></item>
+        <item><property name="text"><string>Cinematic Living v2 (Flow + Prism + Motes)</string></property></item>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="labelPalettePreset">
+        <property name="text">
+         <string>Palette preset:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="kcfg_PalettePreset">
+        <item><property name="text"><string>Lavender &amp; Aqua</string></property></item>
+        <item><property name="text"><string>Aurora</string></property></item>
+        <item><property name="text"><string>Sunset</string></property></item>
+        <item><property name="text"><string>Wallpaper Native</string></property></item>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="labelWaveOpacity">
+        <property name="text">
+         <string>Wave light intensity (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="kcfg_WaveOpacity">
+        <property name="minimum"><number>0</number></property>
+        <property name="maximum"><number>100</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="labelEdgeStrength">
+        <property name="text">
+         <string>Contour sensitivity (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QSpinBox" name="kcfg_EdgeStrength">
+        <property name="minimum"><number>0</number></property>
+        <property name="maximum"><number>100</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="labelBorderDepth">
+        <property name="text">
+         <string>Border anchor (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="kcfg_BorderDepth">
+        <property name="minimum"><number>0</number></property>
+        <property name="maximum"><number>100</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="labelHarmonize">
+        <property name="text">
+         <string>Preset palette pull (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QSpinBox" name="kcfg_Harmonize">
+        <property name="minimum"><number>0</number></property>
+        <property name="maximum"><number>100</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+      <item row="6" column="0" colspan="2">
+       <widget class="QCheckBox" name="kcfg_UseFixedPalette">
+        <property name="text">
+         <string>Use strict preset palette (ignore wallpaper colors)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="0">
+       <widget class="QLabel" name="labelCursorGlow">
+        <property name="text">
+         <string>Cursor breathing glow (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="1">
+       <widget class="QSpinBox" name="kcfg_CursorGlow">
+        <property name="minimum"><number>0</number></property>
+        <property name="maximum"><number>100</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupActiveBlur">
+     <property name="title">
+      <string>Active Blur &amp; Matte Freeze</string>
+     </property>
+     <layout class="QFormLayout" name="formActiveBlur">
+      <item row="0" column="0">
+       <widget class="QLabel" name="labelMatteOpacity">
+        <property name="text">
+         <string>Matte frosted glass density (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QSpinBox" name="kcfg_MatteOpacity">
+        <property name="minimum"><number>0</number></property>
+        <property name="maximum"><number>60</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="labelFreezeSpeed">
+        <property name="text">
+         <string>Freeze transition speed:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="kcfg_FreezeSpeed">
+        <property name="minimum"><number>5</number></property>
+        <property name="maximum"><number>80</number></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupPerformance">
+     <property name="title">
+      <string>Animation &amp; Performance</string>
+     </property>
+     <layout class="QFormLayout" name="formPerformance">
+      <item row="0" column="0">
+       <widget class="QLabel" name="labelAnimationSpeed">
+        <property name="text">
+         <string>Wave speed (%):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QSpinBox" name="kcfg_AnimationSpeed">
+        <property name="minimum"><number>5</number></property>
+        <property name="maximum"><number>120</number></property>
+        <property name="suffix"><string>%</string></property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="labelTargetFps">
+        <property name="text">
+         <string>Target FPS (lower = less GPU):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="kcfg_TargetFps">
+        <property name="minimum"><number>10</number></property>
+        <property name="maximum"><number>60</number></property>
+        <property name="suffix"><string> fps</string></property>
+       </widget>
+      </item>
+      <item row="2" column="0" colspan="2">
+       <widget class="QCheckBox" name="kcfg_PauseWhenCovered">
+        <property name="text">
+         <string>Pause on fullscreen windows or lock screen</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

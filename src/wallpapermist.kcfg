@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name="kwinrc"/>
+    <group name="Effect-wallpapermist">
+        <entry name="RenderMode" type="Int">
+            <default>1</default>
+            <min>0</min>
+            <max>1</max>
+        </entry>
+        <entry name="PalettePreset" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <max>3</max>
+        </entry>
+        <entry name="WaveOpacity" type="Int">
+            <default>62</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="EdgeStrength" type="Int">
+            <default>92</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="BorderDepth" type="Int">
+            <default>70</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="Harmonize" type="Int">
+            <default>65</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="UseFixedPalette" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="CursorGlow" type="Int">
+            <default>35</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="MatteOpacity" type="Int">
+            <default>26</default>
+            <min>0</min>
+            <max>60</max>
+        </entry>
+        <entry name="FreezeSpeed" type="Int">
+            <default>24</default>
+            <min>5</min>
+            <max>80</max>
+        </entry>
+        <entry name="WaveScale" type="Int">
+            <default>100</default>
+            <min>40</min>
+            <max>250</max>
+        </entry>
+        <entry name="AnimationSpeed" type="Int">
+            <default>24</default>
+            <min>5</min>
+            <max>120</max>
+        </entry>
+        <entry name="TargetFps" type="Int">
+            <default>24</default>
+            <min>10</min>
+            <max>60</max>
+        </entry>
+        <entry name="PauseWhenCovered" type="Bool">
+            <default>true</default>
+        </entry>
+    </group>
+</kcfg>

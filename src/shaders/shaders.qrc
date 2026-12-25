@@ -1,0 +1,8 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/effects/wallpapermist/shaders">
+        <file>quad.vert</file>
+        <file>mist_runtime.frag</file>
+        <file>living_runtime.frag</file>
+    </qresource>
+</RCC>

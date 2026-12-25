@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Wallpaper Mist"
+            }
+        ],
+        "Description": "Animated contour waves, luminous lavender-aqua gradient, bokeh motes, and built-in smooth matte Active Blur",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "local.wallpapermist",
+        "License": "GPL-2.0-or-later",
+        "Name": "Wallpaper Mist (Animated + Blur)",
+        "Version": "2.0.0"
+    }
+}

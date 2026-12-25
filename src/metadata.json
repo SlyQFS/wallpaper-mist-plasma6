@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Wallpaper Mist Effect"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "Pre-baked atmospheric mist and boundary color-shifting effect that gives static wallpapers a living animated feel with ultra-low GPU usage",
+        "EnabledByDefault": false,
+        "License": "GPL-2.0-or-later",
+        "Name": "Wallpaper Mist",
+        "Version": "1.0.0"
+    },
+    "X-KDE-ConfigModule": "kwin_wallpapermist_config",
+    "X-KDE-Ordering": 20
+}

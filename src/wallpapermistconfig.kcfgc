@@ -1,0 +1,5 @@
+File=wallpapermist.kcfg
+ClassName=WallpaperMistConfig
+NameSpace=KWin
+Singleton=true
+Mutators=true
