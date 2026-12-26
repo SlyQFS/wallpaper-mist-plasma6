@@ -18,7 +18,7 @@ WallpaperItem {
 
     Behavior on blurProgress {
         NumberAnimation {
-            duration: 380
+            duration: root.hasActiveWindow ? 380 : 520
             easing.type: Easing.InOutQuad
         }
     }
@@ -40,6 +40,7 @@ WallpaperItem {
 
     // Non-blocking hover handler for gentle depth-parallax tilt on empty desktop
     HoverHandler {
+        enabled: root.blurProgress < 1.0
         id: desktopHover
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onPointChanged: {
@@ -71,11 +72,11 @@ WallpaperItem {
         }
         onTriggered: {
             const now = Date.now()
-            const dt = Math.min(0.05, Math.max(0.0, (now - root.lastTickMs) * 0.001))
+            const dt = Math.min(0.15, Math.max(0.0, (now - root.lastTickMs) * 0.001))
             root.lastTickMs = now
             const speed = Math.max(0.05, root.configuration.AnimationSpeed / 100.0)
             const slowFactor = Math.max(0.0, 1.0 - root.blurProgress)
-            root.phase = (root.phase + dt * speed * 0.56 * slowFactor) % 1.0
+            root.phase = (root.phase + dt * speed * 0.14 * slowFactor) % 1.0
         }
     }
 
@@ -149,13 +150,14 @@ WallpaperItem {
 
         fragmentShader: Qt.resolvedUrl("shaders/living.frag.qsb")
 
-        layer.enabled: root.configuration.EnableActiveBlur && root.blurProgress > 0.001
+        layer.enabled: root.blurProgress > 0.0 && root.configuration.BlurAmount > 0
         layer.effect: MultiEffect {
             anchors.fill: parent
             autoPaddingEnabled: false
             blurEnabled: true
             blur: root.blurProgress * (root.configuration.BlurAmount / 100.0)
             blurMax: 64
+            saturation: 0.16 * root.blurProgress
         }
     }
 }
