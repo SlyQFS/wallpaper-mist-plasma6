@@ -144,7 +144,7 @@ void main() {
 
     vec3 outBg;
     // Reversible focus transition, including Classic mode.
-    float focusZoom = 1.0 - 0.032 * u_matteFactor;
+    float focusZoom = 1.0 - 0.016 * u_matteFactor;
     vec2 zuv = (uv - 0.5) * focusZoom + 0.5;
 
     if (u_renderMode > 0.5) {
@@ -210,7 +210,7 @@ void main() {
     float focusBand = 1.0 - smoothstep(0.0, 0.36, abs(lMed - u_matteFactor));
     float pulse = 4.0 * u_matteFactor * (1.0 - u_matteFactor);
     waveAmt *= 1.0 - 0.66 * u_matteFactor;
-    waveAmt += 0.32 * pulse * shadowProtect * focusBand * zoneMask * u_waveOpacity;
+    waveAmt += 0.10 * pulse * shadowProtect * focusBand * zoneMask * u_waveOpacity;
     vec3 lightLayer = lightColor * (waveAmt * 0.78) + gradColor * rays;
 
     // 5. Two-depth bokeh & stardust light field (uses adaptive palette colors when Auto!)

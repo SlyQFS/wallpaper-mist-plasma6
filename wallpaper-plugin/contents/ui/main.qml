@@ -9,8 +9,7 @@ WallpaperItem {
     property real cursorX: 0.5
     property real cursorY: 0.5
     property real cursorActive: 0.0
-    property double phaseClock: 0.0
-    property double lastFrameMs: 0.0
+    property double lastTickMs: Date.now()
 
     // Exact proven active-window tracking from a2n.blur
     readonly property bool hasActiveWindow: tasksTracker.existsWindowActive
@@ -19,8 +18,8 @@ WallpaperItem {
 
     Behavior on blurProgress {
         NumberAnimation {
-            duration: root.hasActiveWindow ? 380 : 520
-            easing.type: Easing.InOutQuad
+            duration: root.hasActiveWindow ? 480 : 560
+            easing.type: Easing.InOutSine
         }
     }
 
@@ -60,21 +59,24 @@ WallpaperItem {
         }
     }
 
-    // FrameAnimation follows rendered frames and uses Qt's monotonic frame clock.
-    FrameAnimation {
-        id: animFrame
+    // Real-dt animation timer (zero timer-drift micro-stutter; 0% GPU behind active windows)
+    Timer {
+        id: animTimer
+        interval: Math.max(16, Math.round(1000 / Math.max(10, root.configuration.TargetFps)))
+        repeat: true
         running: !(root.configuration.EnableActiveBlur && root.hasActiveWindow && root.blurProgress >= 0.999)
-        onRunningChanged: root.lastFrameMs = 0.0
-        onTriggered: {
-            const now = frameTime * 1000.0
-            if (root.lastFrameMs > 0.0) {
-                const dt = Math.min(0.05, Math.max(0.0, (now - root.lastFrameMs) * 0.001))
-                const speed = Math.max(0.05, root.configuration.AnimationSpeed / 100.0)
-                const slowFactor = Math.max(0.0, 1.0 - root.blurProgress)
-                root.phaseClock += dt * speed * 0.14 * slowFactor
-                root.phase = root.phaseClock % 1.0
+        onRunningChanged: {
+            if (running) {
+                root.lastTickMs = Date.now()
             }
-            root.lastFrameMs = now
+        }
+        onTriggered: {
+            const now = Date.now()
+            const dt = Math.min(0.15, Math.max(0.0, (now - root.lastTickMs) * 0.001))
+            root.lastTickMs = now
+            const speed = Math.max(0.05, root.configuration.AnimationSpeed / 100.0)
+            const slowFactor = Math.max(0.0, 1.0 - root.blurProgress)
+            root.phase = (root.phase + dt * speed * 0.14 * slowFactor) % 1.0
         }
     }
 
