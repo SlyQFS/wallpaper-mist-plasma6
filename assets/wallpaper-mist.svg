@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="title">
+  <title id="title">Wallpaper Mist</title>
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#161b35"/>
+      <stop offset="1" stop-color="#263d56"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#b7a2ff"/>
+      <stop offset=".48" stop-color="#abd1fe"/>
+      <stop offset="1" stop-color="#78f5e4"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="18" y="18" width="204" height="204" rx="46"/></clipPath>
+  </defs>
+  <rect x="18" y="18" width="204" height="204" rx="46" fill="url(#base)" stroke="#91a3cd" stroke-width="1.5"/>
+  <g clip-path="url(#frame)">
+    <path fill="#7b80d5" opacity=".18" d="M-8 143 C50 110 69 58 116 77 S177 146 249 71 V240 H-8Z"/>
+    <path fill="#6fddd4" opacity=".18" d="M-6 171 C55 153 71 111 118 130 S183 191 245 103 V240 H-6Z"/>
+    <path fill="none" stroke="url(#wave)" stroke-width="9" stroke-linecap="round" d="M39 133 C76 124 82 72 117 86 S160 145 201 100"/>
+    <path fill="none" stroke="url(#wave)" stroke-width="5" stroke-linecap="round" opacity=".85" d="M39 164 C76 155 82 112 117 126 S160 185 201 139"/>
+    <path fill="none" stroke="#a8d9f8" stroke-width="2.5" stroke-linecap="round" opacity=".48" d="M44 188 C78 180 89 155 119 167 S167 200 196 177"/>
+    <circle cx="65" cy="63" r="3" fill="#e3e6ff" opacity=".8"/>
+    <circle cx="171" cy="68" r="2" fill="#b5f7eb" opacity=".65"/>
+  </g>
+</svg>

@@ -8,7 +8,7 @@
         "Category": "Appearance",
         "Description": "Pre-baked atmospheric mist and boundary color-shifting effect that gives static wallpapers a living animated feel with ultra-low GPU usage",
         "EnabledByDefault": false,
-        "License": "GPL-2.0-or-later",
+        "License": "GPL-3.0-only",
         "Name": "Wallpaper Mist",
         "Version": "1.0.0"
     },
