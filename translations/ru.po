@@ -1,0 +1,79 @@
+# Russian translation of Wallpaper Mist.
+# Rebuild with: msgfmt --check -o wallpaper-plugin/contents/locale/ru/LC_MESSAGES/plasma_wallpaper_local.wallpapermist.mo translations/ru.po
+msgid ""
+msgstr ""
+"Project-Id-Version: Wallpaper Mist 2.0.0\n"
+"PO-Revision-Date: 2026-12-26 00:00+0000\n"
+"Last-Translator: Wallpaper Mist Contributors\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Effect mode:"
+msgstr "Режим эффекта:"
+
+msgid "Classic Waves"
+msgstr "Классические волны"
+
+msgid "Cinematic Living"
+msgstr "Кинематографичный"
+
+msgid "Palette preset:"
+msgstr "Цветовая палитра:"
+
+msgid "Auto (Wallpaper Colors)"
+msgstr "Авто (цвета обоев)"
+
+msgid "Lavender & Ice-Blue"
+msgstr "Лаванда и ледяной голубой"
+
+msgid "Aurora"
+msgstr "Аврора"
+
+msgid "Sunset"
+msgstr "Закат"
+
+msgid "Wave light intensity (%1%):"
+msgstr "Интенсивность волн (%1%):"
+
+msgid "Flow strength (%1%):"
+msgstr "Интенсивность движения (%1%):"
+
+msgid "Animation speed (%1%):"
+msgstr "Скорость анимации (%1%):"
+
+msgid "Target FPS (%1 fps):"
+msgstr "Частота кадров (%1 FPS):"
+
+msgid "Options:"
+msgstr "Эффекты:"
+
+msgid "Bokeh motes"
+msgstr "Частицы боке"
+
+msgid "Active Blur"
+msgstr "Активное размытие"
+
+msgid "Blur (%1%) / Frost (%2%):"
+msgstr "Размытие (%1%) / Матовый фон (%2%):"
+
+msgid "Wallpapers:"
+msgstr "Обои:"
+
+msgid "Add Image..."
+msgstr "Добавить изображение..."
+
+msgid "Add Wallpaper Image"
+msgstr "Добавить изображение обоев"
+
+msgid "Images (*.png *.jpg *.jpeg *.webp *.bmp)"
+msgstr "Изображения (*.png *.jpg *.jpeg *.webp *.bmp)"
+
+msgid "Open Containing Folder"
+msgstr "Открыть папку"
+
+msgid "Remove Wallpaper"
+msgstr "Удалить обои"

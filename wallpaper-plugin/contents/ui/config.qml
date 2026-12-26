@@ -42,63 +42,67 @@ ColumnLayout {
         Layout.fillWidth: true
 
         QQC2.ComboBox {
-            Kirigami.FormData.label: "Effect mode:"
-            model: ["Classic Waves", "Cinematic Living (Flow + Prism + Motes)"]
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Effect mode:")
+            implicitContentWidthPolicy: QQC2.ComboBox.WidestText
+            Layout.preferredWidth: Math.max(implicitWidth, Kirigami.Units.gridUnit * 12)
+            model: [i18nd("plasma_wallpaper_local.wallpapermist", "Classic Waves"), i18nd("plasma_wallpaper_local.wallpapermist", "Cinematic Living")]
             currentIndex: configRoot.cfg_RenderMode
             onActivated: (idx) => configRoot.cfg_RenderMode = idx
         }
 
         QQC2.ComboBox {
-            Kirigami.FormData.label: "Palette preset:"
-            model: ["Auto (Wallpaper Colors)", "Lavender & Ice-Blue", "Aurora", "Sunset"]
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Palette preset:")
+            implicitContentWidthPolicy: QQC2.ComboBox.WidestText
+            Layout.preferredWidth: Math.max(implicitWidth, Kirigami.Units.gridUnit * 12)
+            model: [i18nd("plasma_wallpaper_local.wallpapermist", "Auto (Wallpaper Colors)"), i18nd("plasma_wallpaper_local.wallpapermist", "Lavender & Ice-Blue"), i18nd("plasma_wallpaper_local.wallpapermist", "Aurora"), i18nd("plasma_wallpaper_local.wallpapermist", "Sunset")]
             currentIndex: configRoot.cfg_PalettePreset
             onActivated: (idx) => configRoot.cfg_PalettePreset = idx
         }
 
         QQC2.Slider {
-            Kirigami.FormData.label: "Wave light intensity (" + configRoot.cfg_WaveOpacity + "%):"
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Wave light intensity (%1%):", configRoot.cfg_WaveOpacity)
             from: 0; to: 100; stepSize: 1
             value: configRoot.cfg_WaveOpacity
             onMoved: configRoot.cfg_WaveOpacity = Math.round(value)
         }
 
         QQC2.Slider {
-            Kirigami.FormData.label: "Flow strength (" + configRoot.cfg_FlowStrength + "%):"
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Flow strength (%1%):", configRoot.cfg_FlowStrength)
             from: 0; to: 100; stepSize: 1
             value: configRoot.cfg_FlowStrength
             onMoved: configRoot.cfg_FlowStrength = Math.round(value)
         }
 
         QQC2.Slider {
-            Kirigami.FormData.label: "Animation speed (" + configRoot.cfg_AnimationSpeed + "%):"
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Animation speed (%1%):", configRoot.cfg_AnimationSpeed)
             from: 5; to: 100; stepSize: 1
             value: configRoot.cfg_AnimationSpeed
             onMoved: configRoot.cfg_AnimationSpeed = Math.round(value)
         }
 
         QQC2.Slider {
-            Kirigami.FormData.label: "Target FPS (" + configRoot.cfg_TargetFps + " fps):"
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Target FPS (%1 fps):", configRoot.cfg_TargetFps)
             from: 10; to: 60; stepSize: 1
             value: configRoot.cfg_TargetFps
             onMoved: configRoot.cfg_TargetFps = Math.round(value)
         }
 
         RowLayout {
-            Kirigami.FormData.label: "Options:"
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Options:")
             QQC2.CheckBox {
-                text: "Bokeh motes"
+                text: i18nd("plasma_wallpaper_local.wallpapermist", "Bokeh motes")
                 checked: configRoot.cfg_EnableMotes
                 onToggled: configRoot.cfg_EnableMotes = checked
             }
             QQC2.CheckBox {
-                text: "Active Blur"
+                text: i18nd("plasma_wallpaper_local.wallpapermist", "Active Blur")
                 checked: configRoot.cfg_EnableActiveBlur
                 onToggled: configRoot.cfg_EnableActiveBlur = checked
             }
         }
 
         RowLayout {
-            Kirigami.FormData.label: "Blur (" + configRoot.cfg_BlurAmount + "%) / Frost (" + configRoot.cfg_MatteOpacity + "%):"
+            Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Blur (%1%) / Frost (%2%):", configRoot.cfg_BlurAmount, configRoot.cfg_MatteOpacity)
             visible: configRoot.cfg_EnableActiveBlur
             QQC2.Slider {
                 Layout.fillWidth: true
@@ -121,21 +125,21 @@ ColumnLayout {
         Layout.topMargin: Kirigami.Units.smallSpacing
 
         QQC2.Label {
-            text: "Wallpapers:"
+            text: i18nd("plasma_wallpaper_local.wallpapermist", "Wallpapers:")
             font.bold: true
         }
         Item { Layout.fillWidth: true }
         QQC2.Button {
             icon.name: "list-add"
-            text: "Add Image..."
+            text: i18nd("plasma_wallpaper_local.wallpapermist", "Add Image...")
             onClicked: fileDialog.open()
         }
     }
 
     FileDialog {
         id: fileDialog
-        title: "Add Wallpaper Image"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp)"]
+        title: i18nd("plasma_wallpaper_local.wallpapermist", "Add Wallpaper Image")
+        nameFilters: [i18nd("plasma_wallpaper_local.wallpapermist", "Images (*.png *.jpg *.jpeg *.webp *.bmp)")]
         onAccepted: {
             const added = imageWallpaper.addUsersWallpaper(selectedFile)
             configRoot.cfg_Image = added.length > 0 ? added : selectedFile.toString()
@@ -165,12 +169,12 @@ ColumnLayout {
             actions: [
                 Kirigami.Action {
                     icon.name: "document-open-folder"
-                    tooltip: "Open Containing Folder"
+                    tooltip: i18nd("plasma_wallpaper_local.wallpapermist", "Open Containing Folder")
                     onTriggered: imageWallpaper.wallpaperModel.openContainingFolder(index)
                 },
                 Kirigami.Action {
                     icon.name: "edit-delete-remove"
-                    tooltip: "Remove Wallpaper"
+                    tooltip: i18nd("plasma_wallpaper_local.wallpapermist", "Remove Wallpaper")
                     visible: model.removable && !model.pendingDeletion
                     onTriggered: {
                         model.pendingDeletion = true

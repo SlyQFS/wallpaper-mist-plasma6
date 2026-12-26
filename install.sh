@@ -31,6 +31,10 @@ else
     echo "Installed local.wallpapermist."
 fi
 
+# Make the catalog available in the settings dialog before the wallpaper is activated.
+locale_dest="${XDG_DATA_HOME:-$HOME/.local/share}/locale/ru/LC_MESSAGES/plasma_wallpaper_local.wallpapermist.mo"
+install -Dm644 "$PLUGIN_DIR/contents/locale/ru/LC_MESSAGES/plasma_wallpaper_local.wallpapermist.mo" "$locale_dest"
+
 # 3. Restart plasmashell to reload QML/QSB
 if systemctl --user is-active --quiet plasma-plasmashell 2>/dev/null; then
     echo "Restarting plasma-plasmashell..."
