@@ -2,40 +2,32 @@ import QtQuick
 import org.kde.taskmanager as TaskManager
 
 Item {
-    id: plasmaTasksItem
+    id: root
 
-    readonly property bool existsWindowActive: activeTaskItem !== null && tasksRepeater.count > 0 && activeTaskItem.isActive
-    property Item activeTaskItem: null
+    // A dialog can take focus while the window behind it still covers the desktop.
+    readonly property bool existsWindowActive: children.some(item => item !== tasks && item.isActive)
+    readonly property bool screenCovered: children.some(item => item !== tasks && item.coversScreen)
 
-    TaskManager.TasksModel {
-        id: tasksModel
-        sortMode: TaskManager.TasksModel.SortVirtualDesktop
-        groupMode: TaskManager.TasksModel.GroupDisabled
-        filterByVirtualDesktop: true
-        filterByActivity: true
-        filterByScreen: true
-    }
+    TaskManager.VirtualDesktopInfo { id: desktops }
+    TaskManager.ActivityInfo { id: activities }
 
-    Item {
-        Repeater {
-            id: tasksRepeater
-            model: tasksModel
-            Item {
-                id: task
-                readonly property bool isActive: model.IsActive
-                onIsActiveChanged: {
-                    if (isActive) {
-                        plasmaTasksItem.activeTaskItem = task
-                    } else if (plasmaTasksItem.activeTaskItem === task) {
-                        plasmaTasksItem.activeTaskItem = null
-                    }
-                }
-                Component.onCompleted: {
-                    if (isActive) {
-                        plasmaTasksItem.activeTaskItem = task
-                    }
-                }
-            }
+    Repeater {
+        id: tasks
+        model: TaskManager.TasksModel {
+            groupMode: TaskManager.TasksModel.GroupDisabled
+            virtualDesktop: desktops.currentDesktop
+            filterByVirtualDesktop: true
+            activity: activities.currentActivity
+            filterByActivity: true
+            screenGeometry: Qt.rect(root.Screen.virtualX, root.Screen.virtualY,
+                                    root.Screen.width, root.Screen.height)
+            filterByScreen: true
+            filterMinimized: true
+            filterHidden: true
+        }
+        Item {
+            readonly property bool isActive: model.IsActive
+            readonly property bool coversScreen: model.IsFullScreen || model.IsMaximized
         }
     }
 }

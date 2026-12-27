@@ -3,8 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="${SCRIPT_DIR}/wallpaper-plugin"
-SHADER_SRC="${PLUGIN_DIR}/contents/ui/shaders/living.frag"
-SHADER_OUT="${PLUGIN_DIR}/contents/ui/shaders/living.frag.qsb"
+SHADER_DIR="${PLUGIN_DIR}/contents/ui/shaders"
 
 # 1. Recompile QSB shader if Qt6 qsb is available
 QSB_BIN=""
@@ -17,9 +16,16 @@ done
 
 if [[ -n "$QSB_BIN" ]]; then
     echo "Compiling GLSL shader with ${QSB_BIN}..."
-    "$QSB_BIN" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$SHADER_OUT" "$SHADER_SRC"
+    # Keep the bundled pack readable by earlier Qt 6 versions.
+    compat=()
+    if [[ $("$QSB_BIN" --help) == *--qsbversion* ]]; then
+        compat=(--qsbversion 64)
+    fi
+    for src in "$SHADER_DIR"/*.frag; do
+        "$QSB_BIN" "${compat[@]}" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$src.qsb" "$src"
+    done
 else
-    echo "Warning: Qt6 'qsb' not found; using precompiled living.frag.qsb"
+    echo "Warning: Qt6 'qsb' not found; using precompiled shaders"
 fi
 
 # 2. Install or upgrade Plasma 6 Wallpaper package (user-local, no sudo)

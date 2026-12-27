@@ -45,7 +45,7 @@ ColumnLayout {
             Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Effect mode:")
             implicitContentWidthPolicy: QQC2.ComboBox.WidestText
             Layout.preferredWidth: Math.max(implicitWidth, Kirigami.Units.gridUnit * 12)
-            model: [i18nd("plasma_wallpaper_local.wallpapermist", "Classic Waves"), i18nd("plasma_wallpaper_local.wallpapermist", "Cinematic Living"), i18nd("plasma_wallpaper_local.wallpapermist", "Ambient Mist")]
+            model: [i18nd("plasma_wallpaper_local.wallpapermist", "Classic Waves"), i18nd("plasma_wallpaper_local.wallpapermist", "Cinematic Living"), i18nd("plasma_wallpaper_local.wallpapermist", "Ambient Mist"), i18nd("plasma_wallpaper_local.wallpapermist", "Nacre")]
             currentIndex: configRoot.cfg_RenderMode
             onActivated: (idx) => configRoot.cfg_RenderMode = idx
         }

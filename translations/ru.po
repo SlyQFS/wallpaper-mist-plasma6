@@ -24,6 +24,9 @@ msgstr "Кинематографичный"
 msgid "Ambient Mist"
 msgstr "Мягкая дымка"
 
+msgid "Nacre"
+msgstr "Перламутр"
+
 msgid "Palette preset:"
 msgstr "Цветовая палитра:"
 

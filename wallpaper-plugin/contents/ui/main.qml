@@ -5,7 +5,11 @@ import org.kde.plasma.plasmoid
 WallpaperItem {
     id: root
 
+    readonly property bool effectsEnabled: GraphicsInfo.api !== GraphicsInfo.Software
+                                           && wallpaperImage.status === Image.Ready
+                                           && livingShader.status !== ShaderEffect.Error
     property real phase: 0.0
+    property real glassPhase: 0.0
     property real cursorX: 0.5
     property real cursorY: 0.5
     property real cursorTargetX: 0.5
@@ -16,17 +20,45 @@ WallpaperItem {
 
     // Exact proven active-window tracking from a2n.blur
     readonly property bool hasActiveWindow: tasksTracker.existsWindowActive
-    property real blurTarget: (root.configuration.EnableActiveBlur && hasActiveWindow) ? 1.0 : 0.0
-    property real blurProgress: blurTarget
+    readonly property bool screenCovered: tasksTracker.screenCovered
+    readonly property real blurTarget: (effectsEnabled && root.configuration.EnableActiveBlur && hasActiveWindow) ? 1.0 : 0.0
+    property real blurProgress: 0
+    property real blurVelocity: 0
+    property double lastFocusMs: 0
+    property real focusAccent: 1
+    property real targetAccent: 1
 
-    Behavior on blurProgress {
-        NumberAnimation {
-            duration: root.hasActiveWindow ? 480 : 560
-            easing.type: Easing.InOutSine
-        }
+    // A hidden desktop must not resume an old transition with stale momentum.
+    onScreenCoveredChanged: if (screenCovered) blurVelocity = 0
+
+    onBlurTargetChanged: {
+        const now = Date.now()
+        if (!screenCovered) targetAccent = Math.min(1, Math.max(0, (now - lastFocusMs - 450) / 900))
+        lastFocusMs = now
+        if (blurTarget > 0) centerCursor()
     }
 
-    onBlurTargetChanged: if (blurTarget > 0.0) centerCursor()
+    // Critically damped like the cursor, but retain momentum across focus reversals.
+    FrameAnimation {
+        id: transition
+        running: !root.screenCovered && root.blurProgress !== root.blurTarget
+        onTriggered: {
+            const dt = Math.min(frameTime, 0.025)
+            const omega = 12
+            const decay = Math.exp(-omega * dt)
+            root.focusAccent += (root.targetAccent - root.focusAccent) * (1 - decay * decay)
+            if (Math.abs(root.targetAccent - root.focusAccent) < 0.001) root.focusAccent = root.targetAccent
+            const offset = root.blurProgress - root.blurTarget
+            const slope = root.blurVelocity + omega * offset
+            root.blurVelocity = (root.blurVelocity - omega * slope * dt) * decay
+            root.blurProgress = root.blurTarget + (offset + slope * dt) * decay
+            root.advanceScene(dt)
+            if (Math.abs(root.blurProgress - root.blurTarget) < 0.001 && Math.abs(root.blurVelocity) < 0.02) {
+                root.blurVelocity = 0
+                root.blurProgress = root.blurTarget
+            }
+        }
+    }
 
     function edgeCoordinate(value, extent, margin) {
         return Math.max(0.0, Math.min(1.0, (value - margin) / (extent - 2.0 * margin)))
@@ -103,7 +135,7 @@ WallpaperItem {
 
     // Non-blocking hover handler for gentle depth-parallax tilt on empty desktop
     HoverHandler {
-        enabled: root.configuration.RenderMode > 0 && root.blurProgress < 1.0
+        enabled: root.effectsEnabled && !root.screenCovered && root.configuration.RenderMode > 0 && root.blurTarget === 0
         id: desktopHover
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onPointChanged: if (hovered) root.trackCursor(point.position)
@@ -116,12 +148,20 @@ WallpaperItem {
         }
     }
 
-    // Real-dt animation timer (zero timer-drift micro-stutter; 0% GPU behind active windows)
+    function advanceScene(dt) {
+        if (blurTarget === 0) advanceCursor(dt)
+        const speed = Math.max(0.05, configuration.AnimationSpeed / 100.0)
+        const step = dt * speed * 0.14
+        if (blurProgress < 1) phase = (phase + step * (1 - blurProgress)) % 1.0
+        if (blurProgress > 0) glassPhase = (glassPhase + step) % 1.0
+    }
+
+    // Outside focus transitions respect the configured frame cap.
     Timer {
         id: animTimer
         interval: Math.max(8, Math.floor(1000 / Math.max(10, Math.min(120, root.configuration.TargetFps))))
         repeat: true
-        running: !(root.configuration.EnableActiveBlur && root.hasActiveWindow && root.blurProgress >= 0.999)
+        running: root.effectsEnabled && !root.screenCovered && !transition.running
         onRunningChanged: {
             if (running) {
                 root.lastTickMs = Date.now()
@@ -131,10 +171,7 @@ WallpaperItem {
             const now = Date.now()
             const dt = Math.min(0.15, Math.max(0.0, (now - root.lastTickMs) * 0.001))
             root.lastTickMs = now
-            root.advanceCursor(dt)
-            const speed = Math.max(0.05, root.configuration.AnimationSpeed / 100.0)
-            const slowFactor = Math.max(0.0, 1.0 - root.blurProgress)
-            root.phase = (root.phase + dt * speed * 0.14 * slowFactor) % 1.0
+            root.advanceScene(dt)
         }
     }
 
@@ -169,7 +206,7 @@ WallpaperItem {
         id: wpSource
         anchors.fill: parent
         sourceItem: wallpaperImage
-        hideSource: true
+        hideSource: root.effectsEnabled
         live: false
         smooth: true
         visible: false
@@ -186,13 +223,28 @@ WallpaperItem {
         visible: false
     }
 
-    // Main visible animated shader layer with clean, bright MultiEffect Active Blur
+    // Cache the frosted wallpaper, so focus changes never rebuild the blur chain.
+    MultiEffect {
+        id: frost
+        anchors.fill: parent
+        source: wpSource
+        visible: false
+        layer.enabled: true
+        layer.textureSize: Qt.size(Math.max(1, width / 2), Math.max(1, height / 2))
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blur: root.configuration.BlurAmount / 100.0
+        blurMax: 64
+        saturation: 0.16
+    }
+
     ShaderEffect {
         id: livingShader
         anchors.fill: parent
-        visible: true
+        visible: root.effectsEnabled
 
         property variant u_source: wpSource
+        property variant u_frost: frost
         property variant u_lowRes: lowResSource
         property real u_phase: root.phase
         property real u_aspect: width / Math.max(1, height)
@@ -202,19 +254,25 @@ WallpaperItem {
         property real u_preset: root.configuration.PalettePreset
         property real u_enableMotes: root.configuration.EnableMotes ? 1.0 : 0.0
         property real u_matteFactor: root.blurProgress
+        property real u_focusAccent: root.focusAccent
         property real u_matteOpacity: root.configuration.MatteOpacity / 100.0
         property vector2d u_cursor: Qt.vector2d(root.cursorX, root.cursorY)
 
         fragmentShader: Qt.resolvedUrl("shaders/living.frag.qsb")
 
-        layer.enabled: root.blurProgress > 0.0 && root.configuration.BlurAmount > 0
-        layer.effect: MultiEffect {
-            anchors.fill: parent
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blur: root.blurProgress * (root.configuration.BlurAmount / 100.0)
-            blurMax: 64
-            saturation: 0.16 * root.blurProgress
+        // Once the desktop phase stops, Qt reuses this layer until its inputs change.
+        layer.enabled: root.blurProgress > 0
+        layer.samplerName: "u_source"
+        layer.effect: ShaderEffect {
+            property variant u_source
+            property variant u_lowRes: lowResSource
+            property real u_phase: root.glassPhase
+            property real u_aspect: livingShader.u_aspect
+            property real u_renderMode: livingShader.u_renderMode
+            property real u_preset: livingShader.u_preset
+            property real u_enableMotes: livingShader.u_enableMotes
+            property real u_strength: livingShader.u_waveOpacity * root.blurProgress * root.blurProgress
+            fragmentShader: Qt.resolvedUrl("shaders/frost.frag.qsb")
         }
     }
 }
