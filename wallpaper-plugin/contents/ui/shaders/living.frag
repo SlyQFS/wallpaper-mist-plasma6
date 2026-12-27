@@ -23,6 +23,8 @@ layout(std140, binding = 0) uniform buf {
 layout(binding = 1) uniform sampler2D u_source; // full-res crisp wallpaper (baked once)
 layout(binding = 2) uniform sampler2D u_lowRes; // baked 64x36 silky smooth structure map (9 KB)
 layout(binding = 3) uniform sampler2D u_frost;
+layout(binding = 4) uniform sampler2D u_structure;
+layout(binding = 5) uniform sampler2D u_gradient;
 
 #include "light.glsl"
 
@@ -36,47 +38,27 @@ void main() {
     float phRad = orbit * 4.0;
     float phRad2 = phRad * 2.0;
 
-    // 1. Sample guaranteed-smooth baked 64x36 structure map (zero mipmap bugs!)
-    vec2 step1 = vec2(0.032, 0.056);
-    vec2 step2 = vec2(0.072, 0.125);
-
-    float lC = luma(texture(u_lowRes, uv).rgb);
-    vec3 left = texture(u_lowRes, uv - vec2(step1.x, 0.0)).rgb;
-    vec3 right = texture(u_lowRes, uv + vec2(step1.x, 0.0)).rgb;
-    vec3 up = texture(u_lowRes, uv - vec2(0.0, step1.y)).rgb;
-    vec3 down = texture(u_lowRes, uv + vec2(0.0, step1.y)).rgb;
-    float lL1 = luma(left), lR1 = luma(right);
-    float lU1 = luma(up), lD1 = luma(down);
-    // Include boundaries with equal luminance but different hues.
-    vec3 dx = right - left - vec3(lR1 - lL1);
-    vec3 dy = down - up - vec3(lD1 - lU1);
-    float chromaEdge = sqrt(dot(dx, dx) + dot(dy, dy));
-
-    float lL2 = luma(texture(u_lowRes, clamp(uv - vec2(step2.x, 0.0), 0.01, 0.99)).rgb);
-    float lR2 = luma(texture(u_lowRes, clamp(uv + vec2(step2.x, 0.0), 0.01, 0.99)).rgb);
-    float lU2 = luma(texture(u_lowRes, clamp(uv - vec2(0.0, step2.y), 0.01, 0.99)).rgb);
-    float lD2 = luma(texture(u_lowRes, clamp(uv + vec2(0.0, step2.y), 0.01, 0.99)).rgb);
-
-    float lMed  = (lC + lL1 + lR1 + lU1 + lD1) * 0.2;
-    float lWide = (lMed + lL2 + lR2 + lU2 + lD2) * 0.2;
-
-    vec2 grad = vec2((lR1 - lL1) * 0.5 + (lR2 - lL2) * 0.5,
-                     (lD1 - lU1) * 0.5 + (lD2 - lU2) * 0.5);
-    float gMag = length(grad);
+    // Static contour/gradient maps are baked once from the wallpaper.
+    vec4 shapeData = texture(u_structure, uv);
+    vec4 edgeData = texture(u_gradient, uv);
+    float lC = shapeData.r;
+    float lMed = shapeData.g;
+    float lWide = shapeData.b;
+    float contourMask = shapeData.a;
+    vec2 grad = edgeData.rg * 2.0 - 1.0;
+    float chromaEdge = edgeData.b;
+    float relief = edgeData.a;
+    float zoneMask = mix(0.12, 1.0, contourMask);
 
     vec2 tang = vec2(0.0);
     if (cinematic || ambient) {
         // Smooth vortex-free tangent aligned to upper-right half-plane (ZERO swirling or pinches!)
         vec2 baseDir = vec2(0.7071, -0.7071);
+        float gMag = length(grad);
         vec2 rawTang = vec2(-grad.y, grad.x) / max(gMag, 0.025);
         float alignSign = smoothstep(-0.30, 0.30, dot(rawTang, baseDir)) * 2.0 - 1.0;
         tang = normalize(mix(baseDir, rawTang * alignSign, 0.82 * smoothstep(0.01, 0.14, gMag)));
     }
-
-    // Opposing edges cancel in the gradient at the centre of narrow features.
-    float relief = abs(lC - lMed) + abs(lMed - lWide);
-    float contourMask = smoothstep(0.008, 0.19, gMag + 0.55 * relief + 0.32 * chromaEdge);
-    float zoneMask = mix(0.12, 1.0, contourMask);
 
     // Gentle depth-parallax mouse tilt (NO radial color spot around cursor!)
     // Nacre fades the reflection in place. Recentring its tilt sweeps a bright glint across the image.

@@ -1,10 +1,11 @@
 """Run with python test_animation.py in a Qt 6 desktop session."""
 import os
+import tempfile
 from pathlib import Path
 from xml.etree import ElementTree
 
 from PySide6.QtCore import QPoint, QPointF, QUrl
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtQml import QQmlComponent
 from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QTest
@@ -34,10 +35,20 @@ def test_animation():
         property bool covered: false
         readonly property bool ticking: animTimer.running || transition.running
         property bool freezeClock: true
+        property bool manualCursor: true
         property real testMatte: -1
         property bool swapSharpSource: false
+        property int testStructure: 0
+        ShaderEffect {
+            anchors.fill: parent
+            z: 100
+            visible: root.testStructure > 0
+            blending: false
+            property variant source: root.testStructure === 1 ? structureMap : gradientMap
+        }
     """).replace("TasksModel {", "Item { property bool screenCovered: root.covered; property bool existsWindowActive: root.focusedWindow")
     qml = qml.replace("running: root.effectsEnabled", "running: !root.freezeClock && root.effectsEnabled")
+    qml = qml.replace("enabled: root.effectsEnabled && !root.screenCovered", "enabled: !root.manualCursor && root.effectsEnabled && !root.screenCovered")
     qml = qml.replace("u_matteFactor: root.blurProgress", "u_matteFactor: root.testMatte < 0 ? root.blurProgress : root.testMatte")
     qml = qml.replace("u_source: wpSource", "u_source: root.swapSharpSource ? lowResSource : wpSource")
     url = QUrl.fromLocalFile(str(path))
@@ -63,6 +74,27 @@ def test_animation():
         view.close()
         print("Software rendering shows a static wallpaper without a timer.")
         return
+
+    # Both baked maps must follow wallpaper changes, not only the full-size texture.
+    with tempfile.TemporaryDirectory() as tmp:
+        replacement = QImage(480, 270, QImage.Format.Format_RGB32)
+        replacement.fill(QColor("#202034"))
+        painter = QPainter(replacement)
+        painter.fillRect(100, 25, 280, 220, QColor("#a8b8c2"))
+        painter.fillRect(150, 80, 110, 150, QColor("#c27080"))
+        painter.end()
+        filename = str(Path(tmp) / "replacement.png")
+        assert replacement.save(filename)
+        for kind in (1, 2):
+            root.setProperty("testStructure", kind)
+            original = frame(0.125)
+            root.setProperty("configuration", dict(config, Image=QUrl.fromLocalFile(filename).toString()))
+            QTest.qWait(250)
+            assert original != frame(0.125), f"Structure map {kind} did not update"
+            root.setProperty("configuration", config)
+            QTest.qWait(250)
+            assert original == frame(0.125), f"Structure map {kind} is stale after returning"
+        root.setProperty("testStructure", 0)
 
     mode_frames = []
     for mode in range(4):
@@ -135,6 +167,21 @@ def test_animation():
         root.advanceCursor(1 / frequency)
         assert 0.0 <= root.property("cursorX") <= 1.0
 
+    # Adaptive FPS never reduces the cursor response or the selected maximum when disabled.
+    reset_cursor()
+    root.setProperty("configuration", dict(config, RenderMode=3, TargetFps=120, AdaptiveFps=True))
+    assert root.property("effectiveFps") == 30
+    root.trackCursor(QPointF(0.9 * root.width(), 0.1 * root.height()))
+    assert root.property("effectiveFps") == 120
+    for _ in range(120):
+        root.advanceCursor(1 / 120)
+    assert root.property("effectiveFps") == 30
+    root.setProperty("configuration", dict(config, RenderMode=3, TargetFps=120, AdaptiveFps=False))
+    assert root.property("effectiveFps") == 120
+    root.setProperty("configuration", dict(config, RenderMode=3, TargetFps=10, AdaptiveFps=True))
+    assert root.property("effectiveFps") == 10
+    root.setProperty("configuration", dict(config, RenderMode=3))
+
     # A fast flick followed by a small correction and stop previously overshot the final target.
     for frequency in (30, 60, 100, 120):
         for sign in (-1, 1):
@@ -163,6 +210,10 @@ def test_animation():
                 root.advanceCursor(1 / frequency)
             assert stopped == frame(0.125), "The settled parallax still moves"
 
+    # Only the pointer-event checks need real hover input. In XWayland a spontaneous
+    # enter event can otherwise retarget a spring driven manually by the test.
+    root.setProperty("manualCursor", False)
+    QTest.qWait(100)
     # All four corners retain their targets across transient hover losses.
     for side_x in (0, 1):
         for side_y in (0, 1):

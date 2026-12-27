@@ -20,6 +20,7 @@ ColumnLayout {
     property int cfg_FlowStrength: 45
     property int cfg_AnimationSpeed: 24
     property int cfg_TargetFps: 60
+    property bool cfg_AdaptiveFps: true
     property bool cfg_EnableActiveBlur: true
     property int cfg_BlurAmount: 72
     property int cfg_MatteOpacity: 24
@@ -85,6 +86,12 @@ ColumnLayout {
             from: 10; to: 120; stepSize: 1
             value: configRoot.cfg_TargetFps
             onMoved: configRoot.cfg_TargetFps = Math.round(value)
+        }
+
+        QQC2.CheckBox {
+            text: i18nd("plasma_wallpaper_local.wallpapermist", "Adaptive FPS (lower when idle)")
+            checked: configRoot.cfg_AdaptiveFps
+            onToggled: configRoot.cfg_AdaptiveFps = checked
         }
 
         RowLayout {

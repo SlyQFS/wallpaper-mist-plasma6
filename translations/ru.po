@@ -54,6 +54,9 @@ msgstr "Скорость анимации (%1%):"
 msgid "Target FPS (%1 fps):"
 msgstr "Частота кадров (%1 FPS):"
 
+msgid "Adaptive FPS (lower when idle)"
+msgstr "Адаптивный FPS (ниже в простое)"
+
 msgid "Options:"
 msgstr "Эффекты:"
 

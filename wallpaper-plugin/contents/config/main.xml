@@ -26,6 +26,9 @@
     <entry name="TargetFps" type="Int">
       <default>60</default>
     </entry>
+    <entry name="AdaptiveFps" type="Bool">
+      <default>true</default>
+    </entry>
     <entry name="EnableActiveBlur" type="Bool">
       <default>true</default>
     </entry>

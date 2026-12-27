@@ -8,6 +8,8 @@ WallpaperItem {
     readonly property bool effectsEnabled: GraphicsInfo.api !== GraphicsInfo.Software
                                            && wallpaperImage.status === Image.Ready
                                            && livingShader.status !== ShaderEffect.Error
+                                           && structureMap.status !== ShaderEffect.Error
+                                           && gradientMap.status !== ShaderEffect.Error
     property real phase: 0.0
     property real glassPhase: 0.0
     property real cursorX: 0.5
@@ -156,10 +158,18 @@ WallpaperItem {
         if (blurProgress > 0) glassPhase = (glassPhase + step) % 1.0
     }
 
+    readonly property int maxFps: Math.max(10, Math.min(120, configuration.TargetFps))
+    readonly property bool cursorMoving: blurTarget === 0 && configuration.RenderMode > 0
+        && (cursorX !== cursorTargetX || cursorY !== cursorTargetY
+            || cursorVelocityX !== 0 || cursorVelocityY !== 0)
+    readonly property int idleFps: Math.min(maxFps, Math.max(blurProgress >= 1 ? 24 : 30,
+        Math.ceil((blurProgress >= 1 ? 24 : 30) * configuration.AnimationSpeed / 24)))
+    readonly property int effectiveFps: configuration.AdaptiveFps && !cursorMoving ? idleFps : maxFps
+
     // Outside focus transitions respect the configured frame cap.
     Timer {
         id: animTimer
-        interval: Math.max(8, Math.floor(1000 / Math.max(10, Math.min(120, root.configuration.TargetFps))))
+        interval: Math.max(8, Math.floor(1000 / root.effectiveFps))
         repeat: true
         running: root.effectsEnabled && !root.screenCovered && !transition.running
         onRunningChanged: {
@@ -223,6 +233,35 @@ WallpaperItem {
         visible: false
     }
 
+    // Bake static contour data at six samples per low-resolution texel.
+    ShaderEffect {
+        id: structureMap
+        width: 384
+        height: 216
+        visible: false
+        blending: false
+        layer.enabled: true
+        layer.smooth: true
+        layer.format: ShaderEffectSource.RGBA16F
+        property variant u_lowRes: lowResSource
+        property real u_components: 0.0
+        fragmentShader: Qt.resolvedUrl("shaders/structure.frag.qsb")
+    }
+
+    ShaderEffect {
+        id: gradientMap
+        width: structureMap.width
+        height: structureMap.height
+        visible: false
+        blending: false
+        layer.enabled: true
+        layer.smooth: true
+        layer.format: ShaderEffectSource.RGBA16F
+        property variant u_lowRes: lowResSource
+        property real u_components: 1.0
+        fragmentShader: Qt.resolvedUrl("shaders/structure.frag.qsb")
+    }
+
     // Cache the frosted wallpaper, so focus changes never rebuild the blur chain.
     MultiEffect {
         id: frost
@@ -245,6 +284,8 @@ WallpaperItem {
 
         property variant u_source: wpSource
         property variant u_frost: frost
+        property variant u_structure: structureMap
+        property variant u_gradient: gradientMap
         property variant u_lowRes: lowResSource
         property real u_phase: root.phase
         property real u_aspect: width / Math.max(1, height)

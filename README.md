@@ -23,6 +23,7 @@
 - Automatic selection of the primary color
 - Animation color palettes: Lavender & Ice-Blue, Aurora, Sunset.
 - With a regular window in focus, the blurred wallpaper keeps moving. Classic Waves traces contours, Cinematic Living adds light rays and bokeh, Ambient Mist drifts in layers and Nacre shifts between pearlescent hues. A visible maximized or fullscreen window pauses the wallpaper on that screen, even when a dialog takes focus.
+- Cached contour maps reduce repeated GPU work. At the default animation speed, Adaptive FPS uses up to 30 FPS on the idle desktop and 24 FPS for blurred wallpapers, returning to the selected rate during mouse parallax. It can be disabled in settings.
 
 ## Previews
 
