@@ -21,6 +21,9 @@ msgstr "Классические волны"
 msgid "Cinematic Living"
 msgstr "Кинематографичный"
 
+msgid "Ambient Mist"
+msgstr "Мягкая дымка"
+
 msgid "Palette preset:"
 msgstr "Цветовая палитра:"
 

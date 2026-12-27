@@ -10,13 +10,12 @@ layout(std140, binding = 0) uniform buf {
     float u_aspect;       // width / height
     float u_waveOpacity;  // 0..1
     float u_flowStrength; // 0..1
-    float u_renderMode;   // 0 = Classic Waves, 1 = Cinematic Living v3
+    float u_renderMode;   // 0 = Classic Waves, 1 = Cinematic Living, 2 = Ambient Mist
     float u_preset;       // 0 = Auto, 1 = Lavender & Ice-Blue, 2 = Aurora, 3 = Sunset
     float u_enableMotes;  // 0 or 1
     float u_matteFactor;  // 0..1
     float u_matteOpacity; // 0..0.6
     vec2  u_cursor;       // normalized mouse position [0..1]
-    float u_cursorActive; // 0..1 smooth hover factor
 };
 
 layout(binding = 1) uniform sampler2D u_source; // full-res crisp wallpaper (baked once)
@@ -95,6 +94,8 @@ float dust(vec2 uv, float rows, float drift, float radius) {
 
 void main() {
     vec2 uv = qt_TexCoord0;
+    bool cinematic = u_renderMode > 0.5 && u_renderMode < 1.5;
+    bool ambient = u_renderMode > 1.5;
     // Four wave passes per slow orbit, with independent breathing and dust.
     float orbit = u_phase * TAU;
     float phRad = orbit * 4.0;
@@ -140,87 +141,113 @@ void main() {
     float zoneMask = mix(0.12, 1.0, contourMask);
 
     // Gentle depth-parallax mouse tilt (NO radial color spot around cursor!)
-    vec2 mouseOffset = (u_cursor - vec2(0.5)) * (u_cursorActive * (1.0 - u_matteFactor));
+    vec2 mouseOffset = (u_cursor - vec2(0.5)) * (1.0 - u_matteFactor);
 
     vec3 outBg;
     // Reversible focus transition, including Classic mode.
     float focusZoom = 1.0 - 0.016 * u_matteFactor;
     vec2 zuv = (uv - 0.5) * focusZoom + 0.5;
 
-    if (u_renderMode > 0.5) {
+    if (cinematic || ambient) {
         // 2. Single-sample organic breathing + silky contour sway (ZERO double-exposure ghost spots!)
         float breath = 0.5 + 0.5 * sin(orbit * 2.0);
-        float zoom = 1.0 - 0.014 * breath * (0.28 + 0.72 * lMed) * (1.0 - u_matteFactor);
+        float zoom = 1.0 - (ambient ? 0.024 : 0.014) * breath * (0.28 + 0.72 * lMed) * (1.0 - u_matteFactor);
         vec2 ep = smoothstep(vec2(0.0), vec2(0.09), uv) * smoothstep(vec2(0.0), vec2(0.09), 1.0 - uv);
         float swayAmp = (0.0055 * u_flowStrength) * (0.35 + 0.65 * zoneMask) * ep.x * ep.y * (1.0 - u_matteFactor);
         // Smooth travelling sine displacement along contours — razor-sharp, zero smudges!
-        vec2 waveSway = tang * (sin(phRad + lWide * 4.5 + uv.x * 3.0 - uv.y * 2.0) * swayAmp);
+        vec2 waveSway = tang * (sin((ambient ? orbit * 2.0 : phRad) + lWide * 4.5 + uv.x * 3.0 - uv.y * 2.0) * swayAmp * (ambient ? 1.12 : 1.0));
         vec2 breezeSway = vec2(sin(orbit + uv.y * 2.8), cos(orbit + uv.x * 2.2)) * (0.0022 * u_flowStrength * ep.x * ep.y * (1.0 - u_matteFactor));
-        vec2 parallaxVec = mouseOffset * ep * (0.009 * (0.25 + 0.75 * lMed));
+        vec2 parallaxVec = mouseOffset * ep * ((ambient ? 0.008 : 0.009) * (0.25 + 0.75 * lMed));
         zuv = clamp((uv - 0.5) * zoom * focusZoom + 0.5 + waveSway + breezeSway - parallaxVec, 0.001, 0.999);
         outBg = texture(u_source, zuv).rgb;
     } else {
         outBg = texture(u_source, zuv).rgb;
     }
 
-    // 3. Dual-harmonic contour-guided waves (1x majestic ribbon + 2x shimmering caustic ripple!)
-    float contPhase1 = (lMed * 1.35 + lWide * 0.85 + 0.24 * chromaEdge + uv.x * 0.21 + uv.y * 0.14) * TAU;
-    vec2 phaseVec1 = vec2(cos(contPhase1), sin(contPhase1));
-    vec2 timeVec1 = vec2(cos(phRad), sin(phRad));
-
-    float wave1 = clamp(dot(phaseVec1, timeVec1) * 0.5 + 0.5, 0.0, 1.0);
-    float wave1S = wave1 * wave1 * (3.0 - 2.0 * wave1);
-    float crest1 = smoothstep(0.72, 1.0, wave1);
-
-    // Secondary faster harmonic riding along finer contours (exact 2x integer cycle -> seamless!)
-    float contPhase2 = (lMed * 1.65 + relief * 0.72 + 0.42 * chromaEdge + uv.x * 0.32 - uv.y * 0.24) * TAU;
-    vec2 phaseVec2 = vec2(cos(contPhase2), sin(contPhase2));
-    vec2 timeVec2 = vec2(cos(phRad2), sin(phRad2));
-    float ripple2 = smoothstep(0.62, 0.99, dot(phaseVec2, timeVec2) * 0.5 + 0.5);
-
-    float combinedWave = clamp(wave1S * 0.72 + ripple2 * 0.28, 0.0, 1.0);
-    float combinedCrest = clamp(crest1 * 0.82 + ripple2 * wave1S * 0.34, 0.0, 1.0);
-
-    float shadowProtect = smoothstep(0.015, 0.26, luma(outBg));
-
-    // Subtle glass-prism chromatic refraction on bright wave crests (protected on blacks)
-    if (u_renderMode > 0.5) {
-        float prismOff = 0.0014 * shadowProtect * zoneMask * combinedCrest * (1.0 - u_matteFactor);
-        float rS = texture(u_source, clamp(zuv + tang * prismOff, 0.001, 0.999)).r;
-        float bS = texture(u_source, clamp(zuv - tang * prismOff, 0.001, 0.999)).b;
-        outBg = vec3(mix(outBg.r, rS, 0.42), outBg.g, mix(outBg.b, bS, 0.42));
-    }
-
-    // 4. Seamless 4-stop lavender-ice gradient + unmistakable living light ribbons
-    float spatialSweep = uv.x * 0.48 + (1.0 - uv.y) * 0.34;
-    float gradPos = fract(spatialSweep + combinedWave * 0.42 + combinedCrest * 0.22 + u_phase);
-    vec3 gradColor = samplePalette(gradPos, u_preset);
-
-    // Distinct traveling ribbon crest so wave motion is clearly visible even on bright white/sky areas
-    float sharpCrest = combinedCrest * combinedCrest;
-    vec3 lightColor = mix(gradColor, vec3(0.90, 0.94, 1.0), 0.26 * sharpCrest * shadowProtect);
-
-    float ray1 = smoothstep(0.32, 0.95, sin((uv.x * 2.2 - uv.y * 1.4) * PI + orbit) * 0.5 + 0.5);
-    float ray2 = smoothstep(0.40, 0.96, cos((uv.x * 1.6 + uv.y * 1.9) * PI - orbit * 2.0) * 0.5 + 0.5);
-    float rays = (ray1 * 0.10 + ray2 * 0.07) * smoothstep(0.16, 0.72, lMed) * shadowProtect * u_renderMode * (1.0 - u_matteFactor);
-
-    // Gentle color-tint on bright/midtone wave bands + luminous Screen glow -> unmistakably alive!
-    float waveAmt = clamp(zoneMask * (0.14 + 0.44 * combinedWave + 0.42 * sharpCrest) * u_waveOpacity * shadowProtect, 0.0, 0.78);
-    // A contour glint passes through the midtones and vanishes at both endpoints.
-    float focusBand = 1.0 - smoothstep(0.0, 0.36, abs(lMed - u_matteFactor));
-    float pulse = 4.0 * u_matteFactor * (1.0 - u_matteFactor);
-    waveAmt *= 1.0 - 0.66 * u_matteFactor;
-    waveAmt += 0.10 * pulse * shadowProtect * focusBand * zoneMask * u_waveOpacity;
-    vec3 lightLayer = lightColor * (waveAmt * 0.78) + gradColor * rays;
-
-    // 5. Two-depth bokeh & stardust light field (uses adaptive palette colors when Auto!)
+    vec3 lightLayer = vec3(0.0);
     vec3 motes = vec3(0.0);
-    if (u_renderMode > 0.5 && u_enableMotes > 0.5) {
-        float bokeh = dust(uv - mouseOffset * 0.018, 3.0, u_phase, 0.13);
-        float sparks = dust(uv - mouseOffset * 0.006, 5.0, u_phase * 2.0, 0.052);
-        motes = mix(gradColor, vec3(0.88, 0.93, 1.0), 0.55)
-              * (0.24 * bokeh + 0.48 * sparks) * (0.65 + 0.35 * combinedCrest)
-              * shadowProtect * (1.0 - u_matteFactor);
+    if (ambient) {
+        // Two drifting sheets of light, warped by the wallpaper's coarse contours.
+        float shadowProtect = smoothstep(0.015, 0.19, luma(outBg));
+        float shape = TAU * (lWide * 0.85 + lMed * 0.44 + chromaEdge * 0.15);
+        float wind = 1.6 * sin(uv.y * 3.4 + orbit) + 0.9 * cos(uv.x * 4.6 - orbit * 2.0);
+        float mistPhase = shape + orbit * 2.0 + wind + uv.x * 2.2 - uv.y * 1.5;
+        float sheet = smoothstep(0.26, 0.96, cos(mistPhase) * 0.5 + 0.5);
+        float cloudPhase = shape * 0.68 - orbit * 3.0 + uv.x * 3.2 + uv.y * 1.6 + 0.7 * wind;
+        float cloud = smoothstep(0.22, 0.95, sin(cloudPhase) * 0.5 + 0.5);
+        float silver = pow(cos(mistPhase + 0.65 + 0.32 * sin(cloudPhase)) * 0.5 + 0.5, 4.0);
+        float rim = silver * mix(0.22, 1.0, contourMask);
+        float mist = clamp(sheet * 0.62 + cloud * 0.46 + rim * 0.25, 0.0, 1.0);
+        vec3 color = samplePalette(uv.x * 0.38 + (1.0 - uv.y) * 0.32 + u_phase + mist * 0.19, u_preset);
+        vec3 pearl = mix(color, vec3(0.90, 0.94, 1.0), rim * 0.45);
+        float amt = clamp(u_waveOpacity * shadowProtect * mist * mix(0.66, 1.0, contourMask), 0.0, 0.78);
+        lightLayer = pearl * amt * (1.0 - 0.78 * u_matteFactor);
+        if (u_enableMotes > 0.5) {
+            float nearMotes = dust(uv - mouseOffset * 0.022, 3.0, u_phase, 0.18);
+            float farMotes = dust(uv - mouseOffset * 0.008, 6.0, u_phase * 2.0, 0.068);
+            float glow = 0.32 * nearMotes + 0.42 * farMotes;
+            motes = mix(color, vec3(0.90, 0.94, 1.0), 0.64) * glow
+                  * shadowProtect * (0.48 + 0.52 * mist) * (1.0 - u_matteFactor);
+        }
+    } else {
+        // 3. Dual-harmonic contour-guided waves (1x majestic ribbon + 2x shimmering caustic ripple!)
+        float contPhase1 = (lMed * 1.35 + lWide * 0.85 + 0.24 * chromaEdge + uv.x * 0.21 + uv.y * 0.14) * TAU;
+        vec2 phaseVec1 = vec2(cos(contPhase1), sin(contPhase1));
+        vec2 timeVec1 = vec2(cos(phRad), sin(phRad));
+
+        float wave1 = clamp(dot(phaseVec1, timeVec1) * 0.5 + 0.5, 0.0, 1.0);
+        float wave1S = wave1 * wave1 * (3.0 - 2.0 * wave1);
+        float crest1 = smoothstep(0.72, 1.0, wave1);
+
+        // Secondary faster harmonic riding along finer contours (exact 2x integer cycle -> seamless!)
+        float contPhase2 = (lMed * 1.65 + relief * 0.72 + 0.42 * chromaEdge + uv.x * 0.32 - uv.y * 0.24) * TAU;
+        vec2 phaseVec2 = vec2(cos(contPhase2), sin(contPhase2));
+        vec2 timeVec2 = vec2(cos(phRad2), sin(phRad2));
+        float ripple2 = smoothstep(0.62, 0.99, dot(phaseVec2, timeVec2) * 0.5 + 0.5);
+
+        float combinedWave = clamp(wave1S * 0.72 + ripple2 * 0.28, 0.0, 1.0);
+        float combinedCrest = clamp(crest1 * 0.82 + ripple2 * wave1S * 0.34, 0.0, 1.0);
+
+        float shadowProtect = smoothstep(0.015, 0.26, luma(outBg));
+
+        // Subtle glass-prism chromatic refraction on bright wave crests (protected on blacks)
+        if (cinematic) {
+            float prismOff = 0.0014 * shadowProtect * zoneMask * combinedCrest * (1.0 - u_matteFactor);
+            float rS = texture(u_source, clamp(zuv + tang * prismOff, 0.001, 0.999)).r;
+            float bS = texture(u_source, clamp(zuv - tang * prismOff, 0.001, 0.999)).b;
+            outBg = vec3(mix(outBg.r, rS, 0.42), outBg.g, mix(outBg.b, bS, 0.42));
+        }
+
+        // 4. Seamless 4-stop lavender-ice gradient + unmistakable living light ribbons
+        float spatialSweep = uv.x * 0.48 + (1.0 - uv.y) * 0.34;
+        float gradPos = fract(spatialSweep + combinedWave * 0.42 + combinedCrest * 0.22 + u_phase);
+        vec3 gradColor = samplePalette(gradPos, u_preset);
+
+        // Distinct traveling ribbon crest so wave motion is clearly visible even on bright white/sky areas
+        float sharpCrest = combinedCrest * combinedCrest;
+        vec3 lightColor = mix(gradColor, vec3(0.90, 0.94, 1.0), 0.26 * sharpCrest * shadowProtect);
+
+        float ray1 = smoothstep(0.32, 0.95, sin((uv.x * 2.2 - uv.y * 1.4) * PI + orbit) * 0.5 + 0.5);
+        float ray2 = smoothstep(0.40, 0.96, cos((uv.x * 1.6 + uv.y * 1.9) * PI - orbit * 2.0) * 0.5 + 0.5);
+        float rays = (ray1 * 0.10 + ray2 * 0.07) * smoothstep(0.16, 0.72, lMed) * shadowProtect * float(cinematic) * (1.0 - u_matteFactor);
+
+        // Gentle color-tint on bright/midtone wave bands + luminous Screen glow -> unmistakably alive!
+        float waveAmt = clamp(zoneMask * (0.14 + 0.44 * combinedWave + 0.42 * sharpCrest) * u_waveOpacity * shadowProtect, 0.0, 0.78);
+        // A contour glint passes through the midtones and vanishes at both endpoints.
+        float focusBand = 1.0 - smoothstep(0.0, 0.36, abs(lMed - u_matteFactor));
+        float pulse = 4.0 * u_matteFactor * (1.0 - u_matteFactor);
+        waveAmt *= 1.0 - 0.66 * u_matteFactor;
+        waveAmt += 0.10 * pulse * shadowProtect * focusBand * zoneMask * u_waveOpacity;
+        lightLayer = lightColor * (waveAmt * 0.78) + gradColor * rays;
+
+        // 5. Two-depth bokeh & stardust light field (uses adaptive palette colors when Auto!)
+        if (cinematic && u_enableMotes > 0.5) {
+            float bokeh = dust(uv - mouseOffset * 0.018, 3.0, u_phase, 0.13);
+            float sparks = dust(uv - mouseOffset * 0.006, 5.0, u_phase * 2.0, 0.052);
+            motes = mix(gradColor, vec3(0.88, 0.93, 1.0), 0.55)
+                  * (0.24 * bokeh + 0.48 * sparks) * (0.65 + 0.35 * combinedCrest)
+                  * shadowProtect * (1.0 - u_matteFactor);
+        }
     }
 
     // Screen composite

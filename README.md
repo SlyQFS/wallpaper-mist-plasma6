@@ -15,18 +15,18 @@
   <img src="https://img.shields.io/badge/license-GPL--3.0-2e8b57?style=flat" alt="license: GPL 3.0">
 </p>
 
-**Wallpaper Mist** makes ordinary artwork look beautiful with special effects and gradients. Depending on the preset (there are two), the shader also includes animations: parallax, animated blur when a window is open, and a wallpaper reveal when you switch fully to the desktop (when other windows are hidden).
+**Wallpaper Mist** makes ordinary artwork look beautiful with special effects and gradients. Depending on the preset (there are three), the shader also includes animations: parallax, animated blur when a window is open, and a wallpaper reveal when you switch fully to the desktop (when other windows are hidden).
 
 ## Features
 
-- Two presets
+- Three effect modes: Classic Waves, Cinematic Living, and Ambient Mist.
 - Automatic selection of the primary color
 - Animation color palettes: Lavender & Ice-Blue, Aurora, Sunset.
 - Blur on window focus with a smooth transition and a paused animation timer.
 
 ## Screenshots
 
-Two modes on the same wallpaper. Both support Active Blur.
+Classic Waves and Cinematic Living on the same wallpaper. All three modes support Active Blur.
 
 <details>
 <summary><strong>Classic Waves</strong></summary>
@@ -49,6 +49,8 @@ Light waves, mouse parallax, prism reflections and bokeh particles.
 </p>
 
 </details>
+
+**Ambient Mist:** soft, flowing light veils, gentle parallax and luminous particles.
 
 *Wallpaper: [Hanabi](https://github.com/KDE/breeze/tree/v6.8.4/wallpapers/Next) by Krystian Zajdel ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Animated adaptations are also licensed under CC BY-SA 4.0.*
 

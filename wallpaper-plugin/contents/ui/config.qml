@@ -45,7 +45,7 @@ ColumnLayout {
             Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Effect mode:")
             implicitContentWidthPolicy: QQC2.ComboBox.WidestText
             Layout.preferredWidth: Math.max(implicitWidth, Kirigami.Units.gridUnit * 12)
-            model: [i18nd("plasma_wallpaper_local.wallpapermist", "Classic Waves"), i18nd("plasma_wallpaper_local.wallpapermist", "Cinematic Living")]
+            model: [i18nd("plasma_wallpaper_local.wallpapermist", "Classic Waves"), i18nd("plasma_wallpaper_local.wallpapermist", "Cinematic Living"), i18nd("plasma_wallpaper_local.wallpapermist", "Ambient Mist")]
             currentIndex: configRoot.cfg_RenderMode
             onActivated: (idx) => configRoot.cfg_RenderMode = idx
         }
@@ -82,7 +82,7 @@ ColumnLayout {
 
         QQC2.Slider {
             Kirigami.FormData.label: i18nd("plasma_wallpaper_local.wallpapermist", "Target FPS (%1 fps):", configRoot.cfg_TargetFps)
-            from: 10; to: 60; stepSize: 1
+            from: 10; to: 120; stepSize: 1
             value: configRoot.cfg_TargetFps
             onMoved: configRoot.cfg_TargetFps = Math.round(value)
         }
