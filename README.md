@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/KDE-Plasma%206-1d99f3?style=flat&logo=kde&logoColor=white" alt="KDE: Plasma 6">
   <img src="https://img.shields.io/badge/Qt-6-41cd52?style=flat&logo=qt&logoColor=white" alt="Qt: 6">
-  <img src="https://img.shields.io/badge/plugin-1.1.0-6e7681?style=flat" alt="plugin: 1.1.0">
+  <img src="https://img.shields.io/badge/plugin-1.2.0-6e7681?style=flat" alt="plugin: 1.2.0">
   <img src="https://img.shields.io/badge/license-GPL--3.0-2e8b57?style=flat" alt="license: GPL 3.0">
 </p>
 
