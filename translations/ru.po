@@ -2,7 +2,7 @@
 # Rebuild with: msgfmt --check -o wallpaper-plugin/contents/locale/ru/LC_MESSAGES/plasma_wallpaper_local.wallpapermist.mo translations/ru.po
 msgid ""
 msgstr ""
-"Project-Id-Version: Wallpaper Mist 1.0.0\n"
+"Project-Id-Version: Wallpaper Mist 1.1.0\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
 "Last-Translator: Wallpaper Mist Contributors\n"
 "Language-Team: Russian\n"
